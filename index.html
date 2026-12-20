@@ -1,0 +1,1745 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>رفيق المسابقة القرآنية — تلاوة ومراجعة ومحاكاة امتحانات الحفظ</title>
+    <meta name="description" content="رفيق المسابقة القرآنية: مصحف تفاعلي لإخفاء الآيات ومراجعتها، محاكي مسابقات الحفظ بالصوت والمايكروفون، ودفتر الأخطاء والمتشابهات.">
+    <meta name="keywords" content="مسابقة قرآنية, حفظ القرآن, مراجعة القرآن, تسميع بالمايك, محاكي المسابقة القرآنية, دفتر الأخطاء">
+    <meta name="robots" content="index, follow">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="رفيق المسابقة القرآنية">
+    <meta property="og:description" content="مصحف للمراجعة مع إخفاء الآيات، محاكي مسابقات الحفظ بالصوت، ودفتر للأخطاء والمتشابهات.">
+
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Amiri for Quranic text & Cairo for UI -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind Custom Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        emerald: {
+                            800: '#065f46',
+                            900: '#064e3b',
+                            950: '#022c22',
+                        },
+                        gold: {
+                            500: '#d97706',
+                            600: '#b45309',
+                            100: '#fef3c7',
+                        },
+                        parchment: '#faf8f2',
+                        parchmentDark: '#f2eee4',
+                    },
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                        amiri: ['Amiri', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html, body {
+            overflow-x: hidden;
+        }
+
+        body {
+            background-color: #faf8f2;
+            color: #1f2937;
+            font-family: 'Cairo', sans-serif;
+            background-image: radial-gradient(#065f460a 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+
+        .quran-text {
+            font-family: 'Amiri', serif;
+            line-height: 2.3;
+            overflow-wrap: break-word;
+            word-break: break-word;
+        }
+
+        /* Hidden verse blur effect for self-testing */
+        .verse-hidden {
+            filter: blur(8px);
+            user-select: none;
+            cursor: pointer;
+            transition: filter 0.3s ease;
+        }
+
+        .verse-hidden.verse-revealed {
+            filter: blur(0);
+            user-select: auto;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f2eee4;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #065f4666;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #065f46;
+        }
+
+        .islamic-border {
+            border: 1px solid #d9770633;
+            box-shadow: 0 4px 20px -2px rgba(6, 95, 70, 0.06);
+        }
+
+        .ayah-badge {
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.55em;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 2.1em;
+            height: 2.1em;
+            border: 1.5px solid #b45309;
+            color: #065f46;
+            border-radius: 9999px;
+            margin: 0 0.35em;
+            vertical-align: middle;
+            background-color: #fef3c755;
+            font-weight: 700;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header & Navigation -->
+    <header class="bg-emerald-800 text-white shadow-lg sticky top-0 z-50 border-b-4 border-gold-600">
+        <div class="max-w-5xl mx-auto px-3 sm:px-4 py-3 sm:py-4 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
+            <div class="flex items-center gap-3 w-full sm:w-auto justify-center sm:justify-start min-w-0">
+                <div class="w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-xl bg-emerald-900 border border-gold-500/50 flex items-center justify-center shadow-inner">
+                    <svg class="w-6 h-6 text-gold-100" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-lg sm:text-2xl font-bold tracking-wide truncate">رفيق المسابقة القرآنية</h1>
+                    <p class="text-[11px] sm:text-xs text-emerald-100/80 truncate">تلاوة • مراجعة • محاكاة امتحانات الحفظ</p>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <nav class="flex bg-emerald-900/70 p-1 rounded-xl w-full sm:w-auto justify-center gap-1 border border-emerald-700/50">
+                <button onclick="switchTab('quran')" id="tab-quran" class="nav-btn flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-gold-600 text-white shadow whitespace-nowrap">
+                    المصحف
+                </button>
+                <button onclick="switchTab('exam')" id="tab-exam" class="nav-btn flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-emerald-100 hover:bg-emerald-800/80 whitespace-nowrap">
+                    محاكي المسابقة
+                </button>
+                <button onclick="switchTab('stats')" id="tab-stats" class="nav-btn flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-emerald-100 hover:bg-emerald-800/80 relative whitespace-nowrap">
+                    دفتر الأخطاء
+                    <span id="mistakes-badge" class="hidden absolute -top-1 -left-1 bg-gold-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full shadow">0</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-emerald-900 text-white px-5 py-3 rounded-xl shadow-2xl border border-gold-500/40 text-sm font-medium z-50 transition-all duration-300 opacity-0 pointer-events-none translate-y-4 max-w-[90vw] text-center">
+        تم الحفظ بنجاح
+    </div>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-4 py-5 sm:py-8">
+
+        <!-- ============================================== -->
+        <!-- TAB 1: QURAN READER (المصحف)                   -->
+        <!-- ============================================== -->
+        <section id="section-quran" class="animate-fade-in space-y-5 sm:space-y-6">
+            <!-- Controls Bar -->
+            <div class="bg-white rounded-2xl p-3.5 sm:p-5 islamic-border flex flex-col gap-4">
+                <div class="flex flex-col md:flex-row gap-3 sm:gap-4 items-stretch md:items-center justify-between">
+                    <div class="flex flex-col sm:flex-row gap-2.5 sm:gap-3 flex-1 min-w-0">
+                        <input type="text" id="surah-search" oninput="filterSurahs(this.value)" placeholder="ابحث باسم أو رقم السورة..." class="bg-parchment border border-emerald-800/20 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-800 w-full sm:w-48 min-w-0">
+                        <select id="surah-select" onchange="loadSurah(this.value)" class="bg-parchment border border-emerald-800/20 rounded-xl px-4 py-2.5 text-sm font-semibold text-emerald-900 focus:outline-none focus:ring-2 focus:ring-emerald-800 flex-1 min-w-0">
+                            <option value="1">جاري تحميل السور...</option>
+                        </select>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2 justify-between sm:justify-end">
+                        <div class="flex items-center gap-1 bg-parchment rounded-xl p-1 border border-emerald-800/15">
+                            <button type="button" onclick="changeFontSize(-2)" class="px-3 py-1.5 rounded-lg text-sm font-bold text-emerald-900 hover:bg-white transition" title="تصغير الخط">أ-</button>
+                            <span id="font-size-label" class="px-2 text-xs font-bold text-gray-600">28px</span>
+                            <button type="button" onclick="changeFontSize(2)" class="px-3 py-1.5 rounded-lg text-sm font-bold text-emerald-900 hover:bg-white transition" title="تكبير الخط">أ+</button>
+                        </div>
+
+                        <button id="toggle-hide-btn" onclick="toggleHideMode()" class="px-4 py-2.5 rounded-xl text-sm font-semibold border transition flex items-center justify-center gap-2 bg-emerald-800 text-white border-emerald-800 hover:bg-emerald-900 flex-1 sm:flex-initial">
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path>
+                            </svg>
+                            <span>إخفاء الآيات للمراجعة</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Ayah Search Bar -->
+                <div class="pt-3 border-t border-emerald-800/10">
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input type="text" id="ayah-search-input" onkeydown="if(event.key==='Enter') searchAyahs()" placeholder="ابحث عن آية (اكتب كلمة أو جزءاً من آية)..." class="bg-parchment border border-emerald-800/20 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-800 flex-1 min-w-0">
+                        <div class="flex gap-2">
+                            <button type="button" onclick="searchAyahs()" class="flex-1 sm:flex-initial px-5 py-2.5 bg-emerald-800 hover:bg-emerald-900 text-white rounded-xl text-sm font-bold transition shadow flex items-center justify-center gap-2 whitespace-nowrap">
+                                <span>🔍 بحث</span>
+                            </button>
+                            <button type="button" id="clear-ayah-search-btn" onclick="clearAyahSearch()" class="hidden px-4 py-2.5 bg-parchment hover:bg-red-50 text-red-600 border border-red-200 rounded-xl text-sm font-bold transition whitespace-nowrap">
+                                إلغاء
+                            </button>
+                        </div>
+                    </div>
+                    <div id="ayah-search-results" class="hidden mt-3 max-h-64 overflow-y-auto space-y-2 pr-1"></div>
+                </div>
+            </div>
+
+            <!-- Surah Display Card -->
+            <div class="bg-white rounded-3xl p-4 sm:p-8 md:p-10 islamic-border relative overflow-hidden">
+                <!-- Decorative corner accents -->
+                <div class="absolute top-0 right-0 w-24 h-24 bg-gradient-to-bl from-gold-500/10 to-transparent pointer-events-none"></div>
+                <div class="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-tr from-emerald-800/10 to-transparent pointer-events-none"></div>
+
+                <!-- Surah Header -->
+                <div id="surah-header" class="text-center mb-6 sm:mb-8 pb-5 sm:pb-6 border-b border-gold-500/20">
+                    <h2 id="surah-title" class="quran-text text-3xl sm:text-4xl font-bold text-emerald-900 mb-2">سورة الفاتحة</h2>
+                    <p id="surah-meta" class="text-sm text-gold-600 font-semibold">مكية • 7 آيات</p>
+                    <p id="hide-mode-hint" class="hidden mt-3 text-xs bg-gold-100 text-gold-600 inline-block px-3 py-1 rounded-full font-semibold">
+                        وضع المراجعة مفعل: اضغط على أي آية لإظهارها أو إخفائها
+                    </p>
+                </div>
+
+                <!-- Bismillah -->
+                <div id="bismillah" class="text-center quran-text text-2xl sm:text-3xl text-emerald-800 mb-6">
+                    بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+                </div>
+
+                <!-- Loading State -->
+                <div id="quran-loading" class="hidden py-16 text-center text-emerald-800">
+                    <div class="w-10 h-10 border-4 border-emerald-800/20 border-t-emerald-800 rounded-full animate-spin mx-auto mb-3"></div>
+                    <p class="font-semibold">جاري تحميل الآيات الكريمة...</p>
+                </div>
+
+                <!-- Error State -->
+                <div id="quran-error" class="hidden py-12 text-center bg-red-50 rounded-2xl border border-red-200 p-6">
+                    <p class="text-red-700 font-semibold mb-3">تعذر الاتصال بخادم المصحف. تأكد من اتصالك بالإنترنت.</p>
+                    <button onclick="loadSurah(currentSurahNumber)" class="px-5 py-2 bg-emerald-800 text-white rounded-xl text-sm font-semibold hover:bg-emerald-900 transition">إعادة المحاولة</button>
+                </div>
+
+                <!-- Verses Container -->
+                <div id="verses-container" class="quran-text text-right text-gray-900 tracking-normal" style="font-size: 28px;">
+                    <!-- Populated via JS -->
+                </div>
+
+                <!-- Surah Pagination -->
+                <div class="mt-8 sm:mt-10 pt-5 sm:pt-6 border-t border-gold-500/20 flex flex-wrap items-center justify-between gap-3">
+                    <button id="prev-surah-btn" onclick="navigateSurah(-1)" class="px-3.5 sm:px-4 py-2.5 rounded-xl bg-parchment hover:bg-emerald-800 hover:text-white text-emerald-900 font-semibold text-xs sm:text-sm transition flex items-center gap-2 border border-emerald-800/15">
+                        <span>← السورة السابقة</span>
+                    </button>
+                    <span id="surah-number-indicator" class="text-xs font-bold text-gold-600 bg-gold-100/70 px-3 py-1 rounded-full">1 / 114</span>
+                    <button id="next-surah-btn" onclick="navigateSurah(1)" class="px-3.5 sm:px-4 py-2.5 rounded-xl bg-parchment hover:bg-emerald-800 hover:text-white text-emerald-900 font-semibold text-xs sm:text-sm transition flex items-center gap-2 border border-emerald-800/15">
+                        <span>السورة التالية →</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- TAB 2: COMPETITION SIMULATOR (محاكي المسابقة)  -->
+        <!-- ============================================== -->
+        <section id="section-exam" class="hidden animate-fade-in">
+            <!-- Exam Setup Screen -->
+            <div id="exam-setup" class="bg-white rounded-3xl p-4 sm:p-8 islamic-border max-w-2xl mx-auto">
+                <div class="text-center mb-6 sm:mb-8">
+                    <div class="w-16 h-16 bg-emerald-800/10 text-emerald-800 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                        </svg>
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-emerald-900 mb-2">إعداد جلسة محاكاة المسابقة</h2>
+                    <p class="text-sm text-gray-600">اختبر حفظك بأسئلة عشوائية تحاكي جو لجان التحكيم في المسابقات القرآنية</p>
+                </div>
+
+                <div class="space-y-6">
+                    <!-- Scope -->
+                    <div>
+                        <label class="block text-sm font-bold text-emerald-900 mb-2">1. نطاق الامتحان</label>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="exam-scope" value="all" checked onchange="toggleCustomSurahInput()" class="peer sr-only">
+                                <div class="p-3.5 rounded-xl border-2 border-gray-200 peer-checked:border-emerald-800 peer-checked:bg-emerald-800/5 text-center transition">
+                                    <div class="font-bold text-sm text-emerald-900">القرآن كاملاً</div>
+                                    <div class="text-xs text-gray-500 mt-0.5">60 حزباً (114 سورة)</div>
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="exam-scope" value="hizb45" onchange="toggleCustomSurahInput()" class="peer sr-only">
+                                <div class="p-3.5 rounded-xl border-2 border-gray-200 peer-checked:border-emerald-800 peer-checked:bg-emerald-800/5 text-center transition">
+                                    <div class="font-bold text-sm text-emerald-900">45 حزب</div>
+                                    <div class="text-xs text-gray-500 mt-0.5">من الأنعام إلى الناس</div>
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="exam-scope" value="hizb30" onchange="toggleCustomSurahInput()" class="peer sr-only">
+                                <div class="p-3.5 rounded-xl border-2 border-gray-200 peer-checked:border-emerald-800 peer-checked:bg-emerald-800/5 text-center transition">
+                                    <div class="font-bold text-sm text-emerald-900">30 حزب</div>
+                                    <div class="text-xs text-gray-500 mt-0.5">من الكهف إلى الناس</div>
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="exam-scope" value="hizb15" onchange="toggleCustomSurahInput()" class="peer sr-only">
+                                <div class="p-3.5 rounded-xl border-2 border-gray-200 peer-checked:border-emerald-800 peer-checked:bg-emerald-800/5 text-center transition">
+                                    <div class="font-bold text-sm text-emerald-900">15 حزب</div>
+                                    <div class="text-xs text-gray-500 mt-0.5">من يس إلى الناس</div>
+                                </div>
+                            </label>
+                            <label class="cursor-pointer col-span-2 sm:col-span-2">
+                                <input type="radio" name="exam-scope" value="custom" onchange="toggleCustomSurahInput()" class="peer sr-only">
+                                <div class="p-3.5 rounded-xl border-2 border-gray-200 peer-checked:border-emerald-800 peer-checked:bg-emerald-800/5 text-center transition">
+                                    <div class="font-bold text-sm text-emerald-900">سور محددة</div>
+                                    <div class="text-xs text-gray-500 mt-0.5">اختر أرقام السور بنفسك</div>
+                                </div>
+                            </label>
+                        </div>
+                        <div id="custom-surah-box" class="hidden mt-3">
+                            <input type="text" id="custom-surah-numbers" placeholder="مثال: 2, 3, 18, 36 (اكتب أرقام السور مفصولة بفاصلة)" class="w-full bg-parchment border border-emerald-800/20 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-800">
+                        </div>
+                    </div>
+
+                    <!-- Passage Size (Word count based) -->
+                    <div id="passage-size-box">
+                        <label class="block text-sm font-bold text-emerald-900 mb-2">2. حجم المقطع في التسميع (حسب عدد الكلمات التقريبي)</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="passage-size" value="45" class="peer sr-only">
+                                <div class="p-3.5 rounded-xl border-2 border-gray-200 peer-checked:border-emerald-800 peer-checked:bg-emerald-800/5 text-center transition">
+                                    <div class="font-bold text-sm text-emerald-900">ربع وجه</div>
+                                    <div class="text-xs text-gray-500 mt-0.5">~45 كلمة</div>
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="passage-size" value="75" class="peer sr-only">
+                                <div class="p-3.5 rounded-xl border-2 border-gray-200 peer-checked:border-emerald-800 peer-checked:bg-emerald-800/5 text-center transition">
+                                    <div class="font-bold text-sm text-emerald-900">نصف وجه</div>
+                                    <div class="text-xs text-gray-500 mt-0.5">~75 كلمة</div>
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="passage-size" value="115" checked class="peer sr-only">
+                                <div class="p-3.5 rounded-xl border-2 border-gray-200 peer-checked:border-emerald-800 peer-checked:bg-emerald-800/5 text-center transition">
+                                    <div class="font-bold text-sm text-emerald-900">ثلاث أرباع وجه</div>
+                                    <div class="text-xs text-gray-500 mt-0.5">~110 - 125 كلمة</div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Number of Questions -->
+                    <div>
+                        <label class="block text-sm font-bold text-emerald-900 mb-2">3. عدد الأسئلة (المواضع)</label>
+                        <div class="grid grid-cols-5 gap-2 sm:gap-3">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="exam-count" value="1" class="peer sr-only">
+                                <div class="p-3 rounded-xl border-2 border-gray-200 peer-checked:border-gold-600 peer-checked:bg-gold-100/50 text-center transition font-extrabold text-emerald-900">1</div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="exam-count" value="3" class="peer sr-only">
+                                <div class="p-3 rounded-xl border-2 border-gray-200 peer-checked:border-gold-600 peer-checked:bg-gold-100/50 text-center transition font-extrabold text-emerald-900">3</div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="exam-count" value="5" checked class="peer sr-only">
+                                <div class="p-3 rounded-xl border-2 border-gray-200 peer-checked:border-gold-600 peer-checked:bg-gold-100/50 text-center transition font-extrabold text-emerald-900">5</div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="exam-count" value="7" class="peer sr-only">
+                                <div class="p-3 rounded-xl border-2 border-gray-200 peer-checked:border-gold-600 peer-checked:bg-gold-100/50 text-center transition font-extrabold text-emerald-900">7</div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="exam-count" value="10" class="peer sr-only">
+                                <div class="p-3 rounded-xl border-2 border-gray-200 peer-checked:border-gold-600 peer-checked:bg-gold-100/50 text-center transition font-extrabold text-emerald-900">10</div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Default Recitation Mode -->
+                    <div>
+                        <label class="block text-sm font-bold text-emerald-900 mb-2">4. طريقة التسميع الافتراضية</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="default-recitation-mode" value="mic" checked class="peer sr-only">
+                                <div class="p-4 rounded-xl border-2 border-gray-200 peer-checked:border-emerald-800 peer-checked:bg-emerald-800/5 text-center transition">
+                                    <div class="font-bold text-sm text-emerald-900">🎙️ التسميع بالمايك (مصحح آلي)</div>
+                                    <div class="text-xs text-gray-500 mt-1">يتعرف على تلاوتك ويصحح الكلمات آلياً</div>
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="default-recitation-mode" value="self" class="peer sr-only">
+                                <div class="p-4 rounded-xl border-2 border-gray-200 peer-checked:border-emerald-800 peer-checked:bg-emerald-800/5 text-center transition">
+                                    <div class="font-bold text-sm text-emerald-900">👁️ التسميع الذاتي (بيني وبين نفسي)</div>
+                                    <div class="text-xs text-gray-500 mt-1">تقرأ ثم تكشف المقطع وتقيّم نفسك</div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Start Exam Button -->
+                    <button onclick="startExam()" class="w-full py-4 bg-emerald-800 hover:bg-emerald-900 text-white rounded-2xl font-bold text-lg transition shadow-lg flex items-center justify-center gap-2 mt-4">
+                        <span>ابدأ المسابقة الآن</span>
+                        <span>←</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Exam Loading Screen -->
+            <div id="exam-loading" class="hidden bg-white rounded-3xl p-12 islamic-border max-w-2xl mx-auto text-center animate-fade-in">
+                <div class="w-12 h-12 border-4 border-emerald-800/20 border-t-emerald-800 rounded-full animate-spin mx-auto mb-4"></div>
+                <h3 class="text-lg font-bold text-emerald-900 mb-1">جاري تجهيز أسئلة المسابقة...</h3>
+                <p class="text-sm text-gray-500">يتم الآن اختيار المواضع القرآنية عشوائياً</p>
+            </div>
+
+            <!-- Active Exam Screen -->
+            <div id="exam-active" class="hidden bg-white rounded-3xl p-4 sm:p-8 islamic-border max-w-3xl mx-auto animate-fade-in space-y-6">
+                <!-- Exam Top Bar -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-gold-500/20">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="q-counter" class="text-sm font-bold text-emerald-900 bg-emerald-800/10 px-3 py-1 rounded-full">السؤال 1 من 5</span>
+                        <span id="q-type-badge" class="text-xs font-bold text-gold-600 bg-gold-100 px-3 py-1 rounded-full">تسميع مقطع</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-sm font-mono font-bold text-gray-700 bg-parchment px-3 py-1 rounded-xl border border-emerald-800/15">
+                        <span id="exam-timer">00:00</span>
+                    </div>
+                </div>
+
+                <!-- Prompt -->
+                <div class="text-center space-y-4">
+                    <p id="q-instruction" class="text-sm font-bold text-emerald-800">أكمل تلاوة المقطع من حفظك (قراءة ذاتية أو بالمايكروفون):</p>
+
+                    <!-- Start & Stop Cue Banner (Contestant Guidance) -->
+                    <div id="q-cue-banner" class="bg-emerald-900/5 border border-emerald-800/20 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div class="flex flex-wrap items-center gap-2 text-emerald-950 font-bold text-right">
+                            <span class="bg-emerald-800 text-white px-2.5 py-0.5 rounded-full">البداية</span>
+                            <span id="q-start-cue">—</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <div id="q-stop-cue-wrap" class="flex flex-wrap items-center gap-2 text-gold-600 font-bold">
+                                <span class="bg-gold-600 text-white px-2.5 py-0.5 rounded-full">علامة التوقف التقريبية</span>
+                                <span id="q-stop-cue" class="quran-text text-base text-emerald-950">—</span>
+                            </div>
+                            <button type="button" id="toggle-stop-cue-btn" onclick="toggleStopCueVisibility()" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-800/20 text-emerald-900 font-bold hover:bg-parchment transition">
+                                إخفاء التوقف
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-parchment rounded-2xl p-4 sm:p-6 border border-gold-500/25 shadow-inner">
+                        <p id="q-ayah-text" class="quran-text text-2xl sm:text-3xl text-emerald-950 leading-loose"></p>
+                    </div>
+                </div>
+
+                <!-- Complete the Ayah / Passage Area -->
+                <div id="area-complete" class="space-y-5">
+                    <!-- Mode Switcher: Self Reading vs Microphone Auto-Grader -->
+                    <div class="flex flex-col sm:flex-row bg-parchment p-1.5 rounded-2xl border border-emerald-800/15 gap-1.5">
+                        <button type="button" id="mode-btn-self" onclick="switchRecitationMode('self')" class="flex-1 py-2.5 px-4 rounded-xl text-sm font-bold transition bg-emerald-800 text-white shadow">
+                            📖 القراءة الذاتية (بيني وبين نفسي)
+                        </button>
+                        <button type="button" id="mode-btn-mic" onclick="switchRecitationMode('mic')" class="flex-1 py-2.5 px-4 rounded-xl text-sm font-bold transition text-emerald-900 hover:bg-emerald-800/10 flex items-center justify-center gap-2">
+                            <span>🎙️ التسميع بالمايك (المصحح الآلي)</span>
+                        </button>
+                    </div>
+
+                    <!-- Mode A: Self Reading -->
+                    <div id="recitation-self-area" class="space-y-4">
+                        <p class="text-xs text-center text-gray-500 font-semibold">اقرأ المقطع المطلوب من حفظك، ثم أظهر التصحيح لتقييم أدائك.</p>
+                        <button id="reveal-answer-btn" onclick="revealAnswer()" class="w-full py-3.5 bg-gold-600 hover:bg-gold-500 text-white rounded-xl font-bold transition shadow">
+                            إظهار المقطع كاملاً للتصحيح
+                        </button>
+                    </div>
+
+                    <!-- Mode B: Microphone Auto-Grader -->
+                    <div id="recitation-mic-area" class="hidden space-y-4">
+                        <!-- Browser compatibility notice -->
+                        <div id="mic-unsupported-warning" class="hidden bg-amber-50 border border-amber-300 text-amber-900 rounded-2xl p-4 text-sm font-semibold text-center">
+                            عذراً، متصفحك الحالي لا يدعم ميزة التعرف الصوتي (Web Speech API) أو لم يتم منح صلاحية المايكروفون.
+                            يمكنك استخدام المتصفح Chrome / Edge أو التبديل إلى وضع <strong>"القراءة الذاتية"</strong>.
+                        </div>
+
+                        <div id="mic-controls-box" class="bg-parchment rounded-2xl p-4 sm:p-5 border border-gold-500/25 space-y-4">
+                            <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+                                <button type="button" id="btn-mic-start" onclick="startMicRecitation()" class="flex-1 sm:flex-initial px-5 py-2.5 bg-emerald-800 hover:bg-emerald-900 text-white rounded-xl font-bold text-sm transition flex items-center justify-center gap-2 shadow">
+                                    <span>🎙️ ابدأ القراءة</span>
+                                </button>
+                                <button type="button" id="btn-mic-pause" onclick="pauseMicRecitation()" disabled class="flex-1 sm:flex-initial px-5 py-2.5 bg-amber-600 hover:bg-amber-700 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-xl font-bold text-sm transition flex items-center justify-center gap-2 shadow">
+                                    <span>⏸️ إيقاف مؤقت</span>
+                                </button>
+                                <button type="button" id="btn-mic-finish" onclick="finishAndCompareMic()" disabled class="w-full sm:w-auto px-5 py-2.5 bg-gold-600 hover:bg-gold-500 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-xl font-bold text-sm transition flex items-center justify-center gap-2 shadow">
+                                    <span>✅ إنهاء ومقارنة</span>
+                                </button>
+                            </div>
+
+                            <div class="text-center">
+                                <span id="mic-status-indicator" class="inline-flex items-center gap-2 text-xs font-bold text-gray-500 bg-white px-3 py-1 rounded-full border border-gray-200">
+                                    جاهز لبدء التسميع بالصوت (العربية - ar-SA)
+                                </span>
+                            </div>
+
+                            <!-- Live transcript box -->
+                            <div class="bg-white rounded-xl p-4 border border-emerald-800/15 min-h-[84px]">
+                                <div class="text-[11px] font-bold text-emerald-800 mb-1">النص المسموع مباشرة:</div>
+                                <p id="mic-live-transcript" class="quran-text text-xl text-gray-700 leading-relaxed text-right">سيظهر ما تتلوه هنا...</p>
+                            </div>
+
+                            <!-- Auto-comparison result box -->
+                            <div id="mic-comparison-box" class="hidden bg-white rounded-2xl p-4 sm:p-5 border-2 border-emerald-800/20 space-y-3 animate-fade-in">
+                                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-gray-100">
+                                    <span class="text-sm font-bold text-emerald-900">نتيجة المقارنة الآلية:</span>
+                                    <span id="mic-accuracy-badge" class="text-xs sm:text-sm font-extrabold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">الدقة: 0%</span>
+                                </div>
+                                <p id="mic-diff-output" class="quran-text text-xl sm:text-2xl leading-loose text-right"></p>
+                                <div class="flex flex-wrap gap-3 text-[11px] font-semibold pt-2 border-t border-gray-100">
+                                    <span class="text-emerald-700">● مطابق</span>
+                                    <span class="text-amber-600">● قريب / اختلاف إملائي أو تشكيل</span>
+                                    <span class="text-red-600 line-through">● مفقود أو مختلف</span>
+                                </div>
+                                <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+                                    <button type="button" onclick="copyCurrentQuestionSummary()" class="px-3.5 py-2 rounded-xl bg-parchment hover:bg-gold-100 text-emerald-900 border border-emerald-800/20 text-xs font-bold transition">
+                                        📋 نسخ ملخص الموضع والنتيجة
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Full Passage Answer Box & Self-Grading -->
+                    <div id="answer-box" class="hidden animate-fade-in space-y-5">
+                        <div class="bg-emerald-800/5 rounded-2xl p-4 sm:p-6 border border-emerald-800/20">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                                <span class="text-xs font-bold text-emerald-800">المقطع الصحيح كاملاً:</span>
+                                <span id="answer-surah-ref" class="text-xs font-bold text-gold-600 bg-white px-2.5 py-1 rounded-full border border-gold-500/20"></span>
+                            </div>
+                            <p id="answer-text" class="quran-text text-xl sm:text-2xl text-emerald-900 leading-loose text-right"></p>
+                        </div>
+
+                        <div>
+                            <p class="text-center text-sm font-bold text-gray-700 mb-3">قيّم تلاوتك بكل أمانة:</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <button onclick="gradeCompleteQuestion(2)" class="py-3 px-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm transition flex flex-col items-center gap-1 shadow">
+                                    <span>متقن</span>
+                                    <span class="text-xs text-emerald-200">+2 نقطة</span>
+                                </button>
+                                <button onclick="gradeCompleteQuestion(1)" class="py-3 px-2 rounded-xl bg-gold-600 hover:bg-gold-500 text-white font-bold text-sm transition flex flex-col items-center gap-1 shadow">
+                                    <span>يحتاج مراجعة</span>
+                                    <span class="text-xs text-amber-100">+1 نقطة</span>
+                                </button>
+                                <button onclick="gradeCompleteQuestion(0)" class="py-3 px-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm transition flex flex-col items-center gap-1 shadow">
+                                    <span>لم أتذكر</span>
+                                    <span class="text-xs text-red-100">0 (يُحفظ في الدفتر)</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Exam Result Screen -->
+            <div id="exam-result" class="hidden bg-white rounded-3xl p-6 sm:p-8 islamic-border max-w-2xl mx-auto text-center animate-fade-in">
+                <div id="result-icon" class="w-20 h-20 mx-auto rounded-full flex items-center justify-center mb-4 bg-emerald-800/10 text-emerald-800">
+                    <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path>
+                    </svg>
+                </div>
+                <h2 class="text-2xl font-bold text-emerald-900 mb-1">انتهت جلسة المسابقة!</h2>
+                <p id="result-message" class="text-gray-600 text-sm mb-6">ما شاء الله! أداء متميز يبشر بالخير في مسابقة شعبان.</p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+                    <div class="bg-parchment p-4 rounded-2xl border border-gold-500/20">
+                        <div class="text-xs text-gray-500 font-semibold mb-1">النتيجة</div>
+                        <div id="result-score" class="text-2xl font-extrabold text-emerald-800">8 / 10</div>
+                    </div>
+                    <div class="bg-parchment p-4 rounded-2xl border border-gold-500/20">
+                        <div class="text-xs text-gray-500 font-semibold mb-1">النسبة المئوية</div>
+                        <div id="result-percent" class="text-2xl font-extrabold text-gold-600">80%</div>
+                    </div>
+                    <div class="bg-parchment p-4 rounded-2xl border border-gold-500/20">
+                        <div class="text-xs text-gray-500 font-semibold mb-1">الوقت المستغرق</div>
+                        <div id="result-time" class="text-2xl font-extrabold text-gray-800 font-mono">02:15</div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                    <button onclick="resetExamSetup()" class="px-6 py-3 bg-emerald-800 hover:bg-emerald-900 text-white rounded-xl font-bold text-sm transition shadow">
+                        بدء مسابقة جديدة
+                    </button>
+                    <button onclick="copyExamResultSummary()" class="px-6 py-3 bg-gold-600 hover:bg-gold-500 text-white rounded-xl font-bold text-sm transition shadow">
+                        📋 نسخ / مشاركة النتيجة
+                    </button>
+                    <button onclick="switchTab('stats')" class="px-6 py-3 bg-parchment hover:bg-gold-100 text-emerald-900 border border-emerald-800/20 rounded-xl font-bold text-sm transition">
+                        مراجعة دفتر الأخطاء
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- TAB 3: MISTAKES & STATS (دفتر الأخطاء)         -->
+        <!-- ============================================== -->
+        <section id="section-stats" class="hidden animate-fade-in space-y-6">
+            <!-- Summary Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-white rounded-2xl p-5 islamic-border flex items-center gap-4">
+                    <div class="w-12 h-12 shrink-0 rounded-xl bg-emerald-800/10 text-emerald-800 flex items-center justify-center font-bold">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-500 font-semibold">مجموع الأسئلة المتدرَّب عليها</p>
+                        <p id="stat-total-questions" class="text-2xl font-extrabold text-emerald-900">0</p>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 islamic-border flex items-center gap-4">
+                    <div class="w-12 h-12 shrink-0 rounded-xl bg-gold-100 text-gold-600 flex items-center justify-center font-bold">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-500 font-semibold">متوسط الدقة في المسابقات</p>
+                        <p id="stat-avg-score" class="text-2xl font-extrabold text-gold-600">0%</p>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 islamic-border flex items-center gap-4">
+                    <div class="w-12 h-12 shrink-0 rounded-xl bg-red-50 text-red-600 flex items-center justify-center font-bold">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-500 font-semibold">آيات تحتاج لمراجعة</p>
+                        <p id="stat-mistakes-count" class="text-2xl font-extrabold text-red-600">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mistakes Notebook -->
+            <div class="bg-white rounded-3xl p-4 sm:p-8 islamic-border">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-gold-500/20">
+                    <div>
+                        <h3 class="text-xl font-bold text-emerald-900">دفتر الأخطاء والمتشابهات</h3>
+                        <p class="text-xs text-gray-500 mt-0.5">الآيات التي أخطأت فيها أو ترددت عند تسميعها في المسابقات</p>
+                    </div>
+                    <button onclick="clearAllMistakes()" class="text-xs font-semibold text-red-600 hover:bg-red-50 px-3 py-1.5 rounded-lg transition">
+                        مسح القائمة
+                    </button>
+                </div>
+
+                <div id="mistakes-list" class="space-y-4">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <!-- Past Exams History -->
+            <div class="bg-white rounded-3xl p-4 sm:p-8 islamic-border">
+                <h3 class="text-xl font-bold text-emerald-900 mb-4 pb-3 border-b border-gold-500/20">سجل المسابقات السابقة</h3>
+                <div id="history-list" class="overflow-x-auto">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer style="width: 100%; display: block; background-color: #022c22; color: #ffffff; padding: 28px 16px; text-align: center; border-top: 4px solid #b45309; margin-top: 40px; position: relative; z-index: 40;">
+        <div style="max-width: 896px; margin: 0 auto;">
+            <p style="font-weight: 600; color: #d1fae5; font-size: 14px; margin-bottom: 12px;">
+                رفيق المسابقة القرآنية — اللهم اجعل القرآن ربيع قلوبنا
+            </p>
+            <div style="background-color: #064e3b; border: 1px solid #d97706; border-radius: 12px; padding: 12px 16px; max-width: 580px; margin: 0 auto;">
+                <p style="color: #fef3c7; font-weight: 700; font-size: 15px; margin: 0;">
+                    تم الإعداد والتطوير بواسطة <span style="color: #fcd34d;">أمين قارب (Amine Gareb)</span> — لا تنسونا من صالح دعائكم
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Application Logic -->
+    <script>
+        // ==========================================
+        // STATE & FALLBACK DATA
+        // ==========================================
+        const API_BASE = 'https://api.alquran.cloud/v1';
+        let allSurahs = [];
+        let currentSurahNumber = 1;
+        let currentFontSize = 28;
+        let isHideMode = false;
+
+        // Exam State
+        let examQuestions = [];
+        let currentQuestionIndex = 0;
+        let examScore = 0;
+        let examMaxScore = 0;
+        let examTimerInterval = null;
+        let examSecondsElapsed = 0;
+
+        // Recitation & Microphone State
+        let currentRecitationMode = 'self';
+        let isStopCueVisible = true;
+        let lastComparisonSummary = null;
+        let lastExamSummaryText = '';
+        let speechRecognition = null;
+        let isMicListening = false;
+        let finalTranscript = '';
+        let interimTranscript = '';
+
+        const FALLBACK_AYAHS = [
+            {
+                surahName: 'سورة البقرة', surahNum: 2, ayahNum: 255,
+                text: 'اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ',
+                nextText: 'لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَن ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ'
+            },
+            {
+                surahName: 'سورة آل عمران', surahNum: 3, ayahNum: 26,
+                text: 'قُلِ اللَّهُمَّ مَالِكَ الْمُلْكِ تُؤْتِي الْمُلْكَ مَن تَشَاءُ وَتَنزِعُ الْمُلْكَ مِمَّن تَشَاءُ',
+                nextText: 'وَتُعِزُّ مَن تَشَاءُ وَتُذِلُّ مَن تَشَاءُ ۖ بِيَدِكَ الْخَيْرُ ۖ إِنَّكَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ'
+            },
+            {
+                surahName: 'سورة الكهف', surahNum: 18, ayahNum: 10,
+                text: 'إِذْ أَوَى الْفِتْيَةُ إِلَى الْكَهْفِ فَقَالُوا رَبَّنَا آتِنَا مِن لَّدُنكَ رَحْمَةً وَهَيِّئْ لَنَا مِنْ أَمْرِنَا رَشَدًا',
+                nextText: 'فَضَرَبْنَا عَلَىٰ آذَانِهِمْ فِي الْكَهْفِ سِنِينَ عَدَدًا ۝ ثُمَّ بَعَثْنَاهُمْ لِنَعْلَمَ أَيُّ الْحِزْبَيْنِ أَحْصَىٰ لِمَا لَبِثُوا أَمَدًا'
+            },
+            {
+                surahName: 'سورة الملك', surahNum: 67, ayahNum: 1,
+                text: 'تَبَارَكَ الَّذِي بِيَدِهِ الْمُلْكُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ',
+                nextText: 'الَّذِي خَلَقَ الْمَوْتَ وَالْحَيَاةَ لِيَبْلُوَكُمْ أَيُّكُمْ أَحْسَنُ عَمَلًا ۚ وَهُوَ الْعَزِيزُ الْغَفُورُ'
+            },
+            {
+                surahName: 'سورة الضحى', surahNum: 93, ayahNum: 1,
+                text: 'وَالضُّحَىٰ ۝ وَاللَّيْلِ إِذَا سَجَىٰ',
+                nextText: 'مَا وَدَّعَكَ رَبُّكَ وَمَا قَلَىٰ ۝ وَلَلْآخِرَةُ خَيْرٌ لَّكَ مِنَ الْأُولَىٰ'
+            },
+            {
+                surahName: 'سورة النبأ', surahNum: 78, ayahNum: 1,
+                text: 'عَمَّ يَتَسَاءَلُونَ ۝ عَنِ النَّبَإِ الْعَظِيمِ',
+                nextText: 'الَّذِي هُمْ فِيهِ مُخْتَلِفُونَ ۝ كَلَّا سَيَعْلَمُونَ'
+            }
+        ];
+
+        // ==========================================
+        // INITIALIZATION & NAVIGATION
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchSurahsList();
+            updateStatsUI();
+            updateMistakesBadge();
+        });
+
+        function switchTab(tabName) {
+            ['quran', 'exam', 'stats'].forEach(t => {
+                document.getElementById(`section-${t}`).classList.add('hidden');
+                const btn = document.getElementById(`tab-${t}`);
+                btn.classList.remove('bg-gold-600', 'text-white', 'shadow');
+                btn.classList.add('text-emerald-100');
+            });
+
+            document.getElementById(`section-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-${tabName}`);
+            activeBtn.classList.add('bg-gold-600', 'text-white', 'shadow');
+            activeBtn.classList.remove('text-emerald-100');
+
+            if (tabName === 'stats') {
+                updateStatsUI();
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-4');
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
+            }, 2800);
+        }
+
+        // ==========================================
+        // TAB 1: QURAN READER FUNCTIONS
+        // ==========================================
+        async function fetchSurahsList() {
+            const select = document.getElementById('surah-select');
+            try {
+                const res = await fetch(`${API_BASE}/surah`);
+                const json = await res.json();
+                if (json.code !== 200 || !Array.isArray(json.data)) throw new Error('API Error');
+
+                allSurahs = json.data;
+                populateSurahSelect(allSurahs);
+                await loadSurah(currentSurahNumber);
+            } catch (err) {
+                console.warn('Could not load surah list:', err);
+                select.innerHTML = `<option value="1">1. سورة الفاتحة (غير متصل)</option>`;
+                document.getElementById('quran-error').classList.remove('hidden');
+            }
+        }
+
+        function populateSurahSelect(list) {
+            const select = document.getElementById('surah-select');
+            select.innerHTML = list.map(s =>
+                `<option value="${s.number}" ${s.number === currentSurahNumber ? 'selected' : ''}>${s.number}. ${s.name} (${s.numberOfAyahs} آية)</option>`
+            ).join('');
+        }
+
+        function filterSurahs(query) {
+            const q = query.trim();
+            if (!q) {
+                populateSurahSelect(allSurahs);
+                return;
+            }
+            const filtered = allSurahs.filter(s =>
+                s.name.includes(q) || s.number.toString() === q
+            );
+            if (filtered.length > 0) {
+                populateSurahSelect(filtered);
+            }
+        }
+
+        async function searchAyahs() {
+            const input = document.getElementById('ayah-search-input');
+            const resultsBox = document.getElementById('ayah-search-results');
+            const clearBtn = document.getElementById('clear-ayah-search-btn');
+            const q = input.value.trim();
+
+            if (!q) {
+                showToast('الرجاء كتابة كلمة أو جزء من آية للبحث');
+                return;
+            }
+
+            resultsBox.classList.remove('hidden');
+            clearBtn.classList.remove('hidden');
+            resultsBox.innerHTML = `<div class="text-center py-4 text-sm text-emerald-800 font-semibold">جاري البحث في القرآن الكريم...</div>`;
+
+            try {
+                const res = await fetch(`${API_BASE}/search/${encodeURIComponent(q)}/all/quran-simple-clean`);
+                const json = await res.json();
+
+                if (json.code !== 200 || !json.data || !json.data.matches || json.data.matches.length === 0) {
+                    resultsBox.innerHTML = `<div class="text-center py-4 text-sm text-gray-500">لم يتم العثور على نتائج مطابقة لـ "${q}".</div>`;
+                    return;
+                }
+
+                const matches = json.data.matches.slice(0, 25);
+                const total = json.data.count || matches.length;
+                resultsBox.innerHTML = `
+                    <div class="text-xs font-bold text-gold-600 mb-2 px-1">تم العثور على ${total} نتيجة (عرض أول ${matches.length}):</div>
+                    ${matches.map(m => `
+                        <button type="button" onclick="openSurahFromSearch(${m.surah.number}, ${m.numberInSurah})" class="w-full text-right bg-parchment hover:bg-emerald-800/5 border border-emerald-800/15 rounded-xl p-3 transition">
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <span class="text-xs font-bold text-emerald-900 bg-white px-2.5 py-0.5 rounded-full border border-emerald-800/15">${m.surah.name} • آية ${toArabicDigits(m.numberInSurah)}</span>
+                                <span class="text-[11px] font-bold text-gold-600">انتقل ←</span>
+                            </div>
+                            <p class="quran-text text-xl text-gray-900 leading-relaxed">${m.text}</p>
+                        </button>
+                    `).join('')}
+                `;
+            } catch (err) {
+                console.warn('Ayah search error:', err);
+                resultsBox.innerHTML = `<div class="text-center py-4 text-sm text-red-600">تعذر البحث حالياً. تأكد من اتصالك بالإنترنت.</div>`;
+            }
+        }
+
+        function clearAyahSearch() {
+            document.getElementById('ayah-search-input').value = '';
+            document.getElementById('ayah-search-results').classList.add('hidden');
+            document.getElementById('ayah-search-results').innerHTML = '';
+            document.getElementById('clear-ayah-search-btn').classList.add('hidden');
+        }
+
+        async function openSurahFromSearch(surahNum, ayahNum) {
+            await loadSurah(surahNum);
+            const badges = document.querySelectorAll('#verses-container .ayah-badge');
+            const targetBadge = badges[ayahNum - 1];
+            if (targetBadge) {
+                targetBadge.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                const verseSpan = targetBadge.previousElementSibling;
+                if (verseSpan) {
+                    verseSpan.classList.add('bg-gold-100', 'rounded', 'px-1');
+                    setTimeout(() => verseSpan.classList.remove('bg-gold-100', 'rounded', 'px-1'), 3000);
+                }
+            }
+            showToast(`تم الانتقال إلى الآية ${ayahNum}`);
+        }
+
+        async function loadSurah(num) {
+            num = parseInt(num) || 1;
+            currentSurahNumber = num;
+
+            const container = document.getElementById('verses-container');
+            const loading = document.getElementById('quran-loading');
+            const errorBox = document.getElementById('quran-error');
+            const bismillah = document.getElementById('bismillah');
+
+            container.innerHTML = '';
+            errorBox.classList.add('hidden');
+            loading.classList.remove('hidden');
+
+            document.getElementById('surah-select').value = num;
+            document.getElementById('surah-number-indicator').textContent = `${num} / 114`;
+            document.getElementById('prev-surah-btn').disabled = num <= 1;
+            document.getElementById('next-surah-btn').disabled = num >= 114;
+
+            try {
+                const res = await fetch(`${API_BASE}/surah/${num}/quran-uthmani`);
+                const json = await res.json();
+                if (json.code !== 200 || !json.data) throw new Error('API Error');
+
+                const surah = json.data;
+                document.getElementById('surah-title').textContent = surah.name;
+                const revType = surah.revelationType === 'Meccan' ? 'مكية' : 'مدنية';
+                document.getElementById('surah-meta').textContent = `${revType} • ${surah.numberOfAyahs} آيات`;
+
+                if (num === 1 || num === 9) {
+                    bismillah.classList.add('hidden');
+                } else {
+                    bismillah.classList.remove('hidden');
+                }
+
+                const html = surah.ayahs.map(ayah => {
+                    let text = ayah.text;
+                    if (num !== 1 && ayah.numberInSurah === 1 && text.startsWith('بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ')) {
+                        text = text.replace('بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ', '').trim();
+                    }
+                    const hiddenClass = isHideMode ? 'verse-hidden' : '';
+                    return `<span class="inline ${hiddenClass}" onclick="toggleSingleVerse(this)">${text}</span><span class="ayah-badge">${toArabicDigits(ayah.numberInSurah)}</span> `;
+                }).join('');
+
+                container.innerHTML = html;
+            } catch (err) {
+                errorBox.classList.remove('hidden');
+            } finally {
+                loading.classList.add('hidden');
+            }
+        }
+
+        function navigateSurah(delta) {
+            const next = currentSurahNumber + delta;
+            if (next >= 1 && next <= 114) {
+                loadSurah(next);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function changeFontSize(delta) {
+            currentFontSize = Math.min(48, Math.max(18, currentFontSize + delta));
+            document.getElementById('verses-container').style.fontSize = `${currentFontSize}px`;
+            document.getElementById('font-size-label').textContent = `${currentFontSize}px`;
+        }
+
+        function toggleHideMode() {
+            isHideMode = !isHideMode;
+            const btn = document.getElementById('toggle-hide-btn');
+            const hint = document.getElementById('hide-mode-hint');
+            const verses = document.querySelectorAll('#verses-container span.inline');
+
+            if (isHideMode) {
+                btn.classList.remove('bg-emerald-800', 'text-white');
+                btn.classList.add('bg-gold-600', 'text-white', 'border-gold-600');
+                btn.querySelector('span').textContent = 'إظهار جميع الآيات';
+                hint.classList.remove('hidden');
+                verses.forEach(v => {
+                    v.classList.add('verse-hidden');
+                    v.classList.remove('verse-revealed');
+                });
+            } else {
+                btn.classList.add('bg-emerald-800', 'text-white');
+                btn.classList.remove('bg-gold-600', 'border-gold-600');
+                btn.querySelector('span').textContent = 'إخفاء الآيات للمراجعة';
+                hint.classList.add('hidden');
+                verses.forEach(v => {
+                    v.classList.remove('verse-hidden', 'verse-revealed');
+                });
+            }
+        }
+
+        function toggleSingleVerse(el) {
+            if (!isHideMode) return;
+            el.classList.toggle('verse-revealed');
+        }
+
+        function toArabicDigits(num) {
+            return num.toString().replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+        }
+
+        // ==========================================
+        // TAB 2: COMPETITION EXAM SIMULATOR
+        // ==========================================
+        function toggleCustomSurahInput() {
+            const scope = document.querySelector('input[name="exam-scope"]:checked').value;
+            const box = document.getElementById('custom-surah-box');
+            if (scope === 'custom') box.classList.remove('hidden');
+            else box.classList.add('hidden');
+        }
+
+        async function startExam() {
+            const scope = document.querySelector('input[name="exam-scope"]:checked').value;
+            const targetWordCount = parseInt(document.querySelector('input[name="passage-size"]:checked')?.value || '115');
+            const count = parseInt(document.querySelector('input[name="exam-count"]:checked')?.value || '5');
+            currentRecitationMode = document.querySelector('input[name="default-recitation-mode"]:checked')?.value || 'self';
+            let surahPool = [];
+            if (scope === 'all') {
+                surahPool = Array.from({ length: 114 }, (_, i) => i + 1);
+            } else if (scope === 'hizb45') {
+                surahPool = Array.from({ length: 114 - 6 + 1 }, (_, i) => 6 + i);
+            } else if (scope === 'hizb30') {
+                surahPool = Array.from({ length: 114 - 18 + 1 }, (_, i) => 18 + i);
+            } else if (scope === 'hizb15') {
+                surahPool = Array.from({ length: 114 - 36 + 1 }, (_, i) => 36 + i);
+            } else {
+                const raw = document.getElementById('custom-surah-numbers').value;
+                surahPool = raw.split(',').map(n => parseInt(n.trim())).filter(n => n >= 1 && n <= 114);
+                if (surahPool.length === 0) {
+                    showToast('الرجاء إدخال أرقام سور صحيحة (بين 1 و 114)');
+                    return;
+                }
+            }
+
+            function pickWeightedSurah(pool) {
+                if (!allSurahs || allSurahs.length === 0) {
+                    return pool[Math.floor(Math.random() * pool.length)];
+                }
+                const weights = pool.map(num => {
+                    const s = allSurahs.find(x => x.number === num);
+                    return s ? (s.numberOfAyahs || 10) : 10;
+                });
+                const totalWeight = weights.reduce((sum, w) => sum + w, 0);
+                let r = Math.random() * totalWeight;
+                for (let i = 0; i < pool.length; i++) {
+                    r -= weights[i];
+                    if (r <= 0) return pool[i];
+                }
+                return pool[pool.length - 1];
+            }
+
+            document.getElementById('exam-setup').classList.add('hidden');
+            document.getElementById('exam-result').classList.add('hidden');
+            document.getElementById('exam-loading').classList.remove('hidden');
+
+            examQuestions = [];
+            examScore = 0;
+            examMaxScore = 0;
+            currentQuestionIndex = 0;
+
+            try {
+                const promises = [];
+                for (let i = 0; i < count; i++) {
+                    const randomSurahNum = pickWeightedSurah(surahPool);
+                    promises.push(generateQuestion(randomSurahNum, targetWordCount));
+                }
+                examQuestions = await Promise.all(promises);
+            } catch (err) {
+                console.warn('Using fallback questions due to network error:', err);
+                for (let i = 0; i < count; i++) {
+                    const fb = FALLBACK_AYAHS[i % FALLBACK_AYAHS.length];
+                    examQuestions.push({
+                        surahName: fb.surahName,
+                        surahNum: fb.surahNum,
+                        ayahNum: fb.ayahNum,
+                        endAyahNum: fb.ayahNum + 1,
+                        wordCount: fb.nextText.split(/\s+/).filter(Boolean).length,
+                        promptText: fb.text,
+                        answerText: fb.nextText,
+                        plainAnswerText: fb.nextText
+                    });
+                }
+            }
+
+            examMaxScore = examQuestions.length * 2;
+
+            document.getElementById('exam-loading').classList.add('hidden');
+            document.getElementById('exam-active').classList.remove('hidden');
+
+            startTimer();
+            renderCurrentQuestion();
+        }
+
+        async function generateQuestion(surahNum, targetWordCount = 115) {
+            const res = await fetch(`${API_BASE}/surah/${surahNum}/quran-uthmani`);
+            const json = await res.json();
+            if (json.code !== 200 || !json.data) throw new Error('API Error');
+
+            const surah = json.data;
+            const ayahs = surah.ayahs;
+
+            let maxStartIdx = ayahs.length - 1;
+            if (ayahs.length > 3) {
+                let wordsFromEnd = 0;
+                for (let i = ayahs.length - 1; i >= 1; i--) {
+                    wordsFromEnd += ayahs[i].text.trim().split(/\s+/).filter(Boolean).length;
+                    if (wordsFromEnd >= targetWordCount) {
+                        maxStartIdx = i - 1;
+                        break;
+                    }
+                }
+                if (maxStartIdx < 0) maxStartIdx = 0;
+            }
+
+            const idx = Math.floor(Math.random() * Math.max(1, maxStartIdx + 1));
+            const targetAyah = ayahs[idx];
+
+            let nextText = '';
+            let plainAnswerText = '';
+            let endAyahNum = targetAyah.numberInSurah;
+            let collectedWords = 0;
+
+            const nextAyahs = [];
+            for (let j = idx + 1; j < ayahs.length; j++) {
+                const a = ayahs[j];
+                const wCount = a.text.trim().split(/\s+/).filter(Boolean).length;
+                nextAyahs.push(a);
+                collectedWords += wCount;
+                endAyahNum = a.numberInSurah;
+                if (collectedWords >= targetWordCount) break;
+            }
+            if (nextAyahs.length === 0) {
+                nextAyahs.push(targetAyah);
+                collectedWords = targetAyah.text.trim().split(/\s+/).filter(Boolean).length;
+            }
+
+            nextText = nextAyahs.map(a => `${a.text} <span class="ayah-badge">${toArabicDigits(a.numberInSurah)}</span>`).join(' ');
+            plainAnswerText = nextAyahs.map(a => a.text).join(' ');
+
+            const stopMarks = new Set(['ج', 'صلى', 'قلى', 'لا', 'م', 'ۖ', 'ۗ', 'ۛ', 'ۜ', 'ۚ', '۞', '۩']);
+            const isStopMarkWord = (w) => {
+                const clean = normalizeQuranWord(w);
+                return !clean || stopMarks.has(clean);
+            };
+            const answerWords = plainAnswerText.trim().split(/\s+/).filter(w => !isStopMarkWord(w));
+            const stopCueWords = answerWords.slice(-2).join(' ');
+            const startCue = `${surah.name} • يبدأ من الآية ${toArabicDigits(targetAyah.numberInSurah)} (يتابع إلى ${toArabicDigits(endAyahNum)})`;
+
+            return {
+                surahName: surah.name,
+                surahNum: surah.number,
+                ayahNum: targetAyah.numberInSurah,
+                endAyahNum: endAyahNum,
+                wordCount: collectedWords,
+                startCue: startCue,
+                stopCue: stopCueWords || 'نهاية المقطع',
+                promptText: targetAyah.text,
+                answerText: nextText || targetAyah.text,
+                plainAnswerText: plainAnswerText || targetAyah.text
+            };
+        }
+
+        function renderCurrentQuestion() {
+            stopMicListening();
+            lastComparisonSummary = null;
+            const q = examQuestions[currentQuestionIndex];
+            document.getElementById('q-counter').textContent = `السؤال ${currentQuestionIndex + 1} من ${examQuestions.length}`;
+            document.getElementById('q-ayah-text').innerHTML = `${q.promptText} <span class="ayah-badge">${toArabicDigits(q.ayahNum)}</span>`;
+
+            const wordsInfo = q.wordCount ? ` (~${q.wordCount} كلمة)` : '';
+            document.getElementById('q-type-badge').textContent = `تسميع مقطع${wordsInfo}`;
+            document.getElementById('q-instruction').textContent = 'أكمل تلاوة المقطع من حفظك (قراءة ذاتية أو بالمايكروفون):';
+
+            const fallbackStart = `${q.surahName} • يبدأ من الآية ${toArabicDigits(q.ayahNum)}`;
+            const fallbackStop = q.plainAnswerText.trim().split(/\s+/).filter(Boolean).slice(-2).join(' ') || 'نهاية المقطع';
+            document.getElementById('q-start-cue').textContent = q.startCue || fallbackStart;
+            document.getElementById('q-stop-cue').textContent = q.stopCue ? `... ${q.stopCue}` : `... ${fallbackStop}`;
+            isStopCueVisible = true;
+            syncStopCueUI();
+
+            document.getElementById('reveal-answer-btn').classList.remove('hidden');
+            document.getElementById('answer-box').classList.add('hidden');
+            document.getElementById('answer-text').innerHTML = q.answerText;
+            const refRange = q.endAyahNum && q.endAyahNum > q.ayahNum
+                ? `آية ${q.ayahNum} إلى ${q.endAyahNum}`
+                : `آية ${q.ayahNum}`;
+            document.getElementById('answer-surah-ref').textContent = `${q.surahName} - ${refRange} • ${q.wordCount} كلمة`;
+
+            finalTranscript = '';
+            interimTranscript = '';
+            document.getElementById('mic-live-transcript').textContent = 'سيظهر ما تتلوه هنا...';
+            document.getElementById('mic-comparison-box').classList.add('hidden');
+            updateMicStatusBadge('ready', 'جاهز لبدء التسميع بالصوت (العربية - ar-SA)');
+            document.getElementById('btn-mic-start').disabled = false;
+            document.getElementById('btn-mic-pause').disabled = true;
+            document.getElementById('btn-mic-finish').disabled = true;
+
+            switchRecitationMode(currentRecitationMode);
+        }
+
+        function toggleStopCueVisibility() {
+            isStopCueVisible = !isStopCueVisible;
+            syncStopCueUI();
+        }
+
+        function syncStopCueUI() {
+            const wrap = document.getElementById('q-stop-cue-wrap');
+            const btn = document.getElementById('toggle-stop-cue-btn');
+            if (!wrap || !btn) return;
+            if (isStopCueVisible) {
+                wrap.classList.remove('hidden');
+                btn.textContent = 'إخفاء التوقف';
+            } else {
+                wrap.classList.add('hidden');
+                btn.textContent = 'إظهار التوقف';
+            }
+        }
+
+        function updateMicStatusBadge(state, labelText) {
+            const el = document.getElementById('mic-status-indicator');
+            if (!el) return;
+            if (state === 'listening') {
+                el.className = 'inline-flex items-center gap-2 text-xs font-bold text-emerald-800 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-300';
+                el.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse"></span> ${labelText}`;
+            } else if (state === 'unsupported') {
+                el.className = 'inline-flex items-center gap-2 text-xs font-bold text-red-700 bg-red-50 px-3 py-1 rounded-full border border-red-200';
+                el.textContent = labelText;
+            } else if (state === 'done') {
+                el.className = 'inline-flex items-center gap-2 text-xs font-bold text-gold-600 bg-gold-100/70 px-3 py-1 rounded-full border border-gold-500/30';
+                el.textContent = labelText;
+            } else {
+                el.className = 'inline-flex items-center gap-2 text-xs font-bold text-emerald-900 bg-white px-3 py-1 rounded-full border border-emerald-800/20';
+                el.textContent = labelText;
+            }
+        }
+
+        function switchRecitationMode(mode) {
+            currentRecitationMode = mode;
+            const selfBtn = document.getElementById('mode-btn-self');
+            const micBtn = document.getElementById('mode-btn-mic');
+            const selfArea = document.getElementById('recitation-self-area');
+            const micArea = document.getElementById('recitation-mic-area');
+            const unsupported = document.getElementById('mic-unsupported-warning');
+            const controlsBox = document.getElementById('mic-controls-box');
+
+            if (mode === 'self') {
+                stopMicListening();
+                selfBtn.classList.add('bg-emerald-800', 'text-white', 'shadow');
+                selfBtn.classList.remove('text-emerald-900');
+                micBtn.classList.remove('bg-emerald-800', 'text-white', 'shadow');
+                micBtn.classList.add('text-emerald-900');
+                selfArea.classList.remove('hidden');
+                micArea.classList.add('hidden');
+            } else {
+                micBtn.classList.add('bg-emerald-800', 'text-white', 'shadow');
+                micBtn.classList.remove('text-emerald-900');
+                selfBtn.classList.remove('bg-emerald-800', 'text-white', 'shadow');
+                selfBtn.classList.add('text-emerald-900');
+                selfArea.classList.add('hidden');
+                micArea.classList.remove('hidden');
+
+                const SpeechAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+                if (!SpeechAPI) {
+                    unsupported.classList.remove('hidden');
+                    controlsBox.classList.add('hidden');
+                    updateMicStatusBadge('unsupported', 'المايك غير مدعوم على هذا المتصفح');
+                } else {
+                    unsupported.classList.add('hidden');
+                    controlsBox.classList.remove('hidden');
+                    if (!isMicListening) {
+                        updateMicStatusBadge('ready', 'جاهز للتسميع بالصوت (العربية - ar-SA)');
+                    }
+                }
+            }
+        }
+
+        function normalizeQuranWord(str) {
+            if (!str) return '';
+            let s = str
+                .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
+                .replace(/[أإآٱ]/g, 'ا')
+                .replace(/ى/g, 'ي')
+                .replace(/ة/g, 'ه')
+                .replace(/[ؤ]/g, 'و')
+                .replace(/[ئ]/g, 'ي')
+                .replace(/[^\u0621-\u064A]/g, '')
+                .trim();
+
+            s = s.replace(/^(.)\1+/, '$1');
+            return s;
+        }
+
+        function wordSimilarity(a, b) {
+            if (!a || !b) return 0;
+            if (a === b) return 1;
+            const lenA = a.length;
+            const lenB = b.length;
+            if (Math.abs(lenA - lenB) > 2) return 0;
+
+            const dp = Array.from({ length: lenA + 1 }, () => new Array(lenB + 1).fill(0));
+            for (let i = 0; i <= lenA; i++) dp[i][0] = i;
+            for (let j = 0; j <= lenB; j++) dp[0][j] = j;
+
+            for (let i = 1; i <= lenA; i++) {
+                for (let j = 1; j <= lenB; j++) {
+                    const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+                    dp[i][j] = Math.min(
+                        dp[i - 1][j] + 1,
+                        dp[i][j - 1] + 1,
+                        dp[i - 1][j - 1] + cost
+                    );
+                }
+            }
+            const dist = dp[lenA][lenB];
+            return 1 - dist / Math.max(lenA, lenB);
+        }
+
+        function alignRecitation(expectedWords, spokenWords) {
+            const n = expectedWords.length;
+            const m = spokenWords.length;
+            const expNorm = expectedWords.map(normalizeQuranWord);
+            const spkNorm = spokenWords.map(normalizeQuranWord);
+
+            const dp = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+
+            for (let i = 1; i <= n; i++) {
+                for (let j = 1; j <= m; j++) {
+                    const a = expNorm[i - 1];
+                    const b = spkNorm[j - 1];
+                    let diagScore = dp[i - 1][j - 1];
+                    let type = 'none';
+
+                    if (a && b) {
+                        if (a === b) {
+                            diagScore += 1.0;
+                            type = 'exact';
+                        } else if (wordSimilarity(a, b) >= 0.72) {
+                            diagScore += 0.75;
+                            type = 'near';
+                        }
+                    }
+
+                    if (diagScore >= dp[i - 1][j] && diagScore >= dp[i][j - 1] && type !== 'none') {
+                        dp[i][j] = diagScore;
+                    } else if (dp[i - 1][j] >= dp[i][j - 1]) {
+                        dp[i][j] = dp[i - 1][j];
+                    } else {
+                        dp[i][j] = dp[i][j - 1];
+                    }
+                }
+            }
+
+            const statusByExpected = new Array(n).fill('missing');
+            let i = n, j = m;
+            while (i > 0 && j > 0) {
+                const a = expNorm[i - 1];
+                const b = spkNorm[j - 1];
+                const isExact = a && b && a === b;
+                const isNear = a && b && !isExact && wordSimilarity(a, b) >= 0.72;
+                const diagVal = dp[i - 1][j - 1] + (isExact ? 1.0 : (isNear ? 0.75 : 0));
+
+                if ((isExact || isNear) && Math.abs(dp[i][j] - diagVal) < 1e-6) {
+                    statusByExpected[i - 1] = isExact ? 'exact' : 'near';
+                    i--;
+                    j--;
+                } else if (dp[i - 1][j] >= dp[i][j - 1]) {
+                    statusByExpected[i - 1] = 'missing';
+                    i--;
+                } else {
+                    j--;
+                }
+            }
+
+            return statusByExpected;
+        }
+
+        function startMicRecitation() {
+            const SpeechAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechAPI) {
+                document.getElementById('mic-unsupported-warning').classList.remove('hidden');
+                return;
+            }
+
+            if (!speechRecognition) {
+                speechRecognition = new SpeechAPI();
+                speechRecognition.lang = 'ar-SA';
+                speechRecognition.continuous = true;
+                speechRecognition.interimResults = true;
+
+                speechRecognition.onresult = (event) => {
+                    interimTranscript = '';
+                    for (let i = event.resultIndex; i < event.results.length; i++) {
+                        const transcript = event.results[i][0].transcript;
+                        if (event.results[i].isFinal) {
+                            finalTranscript += ' ' + transcript;
+                        } else {
+                            interimTranscript += transcript;
+                        }
+                    }
+                    document.getElementById('mic-live-transcript').textContent = (finalTranscript + ' ' + interimTranscript).trim() || 'جاري الاستماع...';
+                };
+
+                speechRecognition.onerror = (event) => {
+                    console.warn('SpeechRecognition error:', event.error);
+                    if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+                        document.getElementById('mic-unsupported-warning').classList.remove('hidden');
+                        showToast('لم يتم السماح باستخدام المايكروفون.');
+                    }
+                    stopMicListening();
+                };
+
+                speechRecognition.onend = () => {
+                    if (isMicListening) {
+                        try { speechRecognition.start(); } catch (e) {}
+                    }
+                };
+            }
+
+            isMicListening = true;
+            try {
+                speechRecognition.start();
+                updateMicStatusBadge('listening', 'يستمع الآن لتلاوتك...');
+                document.getElementById('btn-mic-start').disabled = true;
+                document.getElementById('btn-mic-pause').disabled = false;
+                document.getElementById('btn-mic-finish').disabled = false;
+            } catch (e) {
+                showToast('المايكروفون قيد التشغيل بالفعل');
+            }
+        }
+
+        function pauseMicRecitation() {
+            stopMicListening();
+            updateMicStatusBadge('ready', 'متوقف مؤقتاً — يمكنك المتابعة أو الإنهاء والمقارنة');
+            document.getElementById('btn-mic-start').disabled = false;
+            document.getElementById('btn-mic-pause').disabled = true;
+            document.getElementById('btn-mic-finish').disabled = false;
+        }
+
+        function stopMicListening() {
+            isMicListening = false;
+            if (speechRecognition) {
+                try { speechRecognition.stop(); } catch (e) {}
+            }
+        }
+
+        function finishAndCompareMic() {
+            stopMicListening();
+            document.getElementById('btn-mic-start').disabled = false;
+            document.getElementById('btn-mic-pause').disabled = true;
+            updateMicStatusBadge('done', 'تمت المقارنة بنجاح ✓');
+
+            const q = examQuestions[currentQuestionIndex];
+            const rawSpoken = (finalTranscript + ' ' + interimTranscript).trim();
+            if (!rawSpoken) {
+                showToast('لم يتم تسجيل أي صوت. حاول القراءة مرة أخرى أو استخدم القراءة الذاتية.');
+                return;
+            }
+
+            const expectedOriginalWords = q.plainAnswerText.trim().split(/\s+/).filter(Boolean);
+            const stopMarks = new Set(['ج', 'صلى', 'قلى', 'لا', 'م', 'ۖ', 'ۗ', 'ۛ', 'ۜ', 'ۚ', '۞', '۩']);
+            const filteredExpectedWords = expectedOriginalWords.filter(w => {
+                const clean = normalizeQuranWord(w);
+                return clean.length > 0 && !stopMarks.has(clean);
+            });
+            const spokenWords = rawSpoken.trim().split(/\s+/).filter(Boolean);
+            const statuses = alignRecitation(filteredExpectedWords, spokenWords);
+
+            let exactCount = 0;
+            let nearCount = 0;
+            let missingCount = 0;
+            let statusIdx = 0;
+
+            const diffHtml = expectedOriginalWords.map((origWord) => {
+                const clean = normalizeQuranWord(origWord);
+                if (!clean || stopMarks.has(clean)) {
+                    return `<span class="text-gold-600/80 text-sm align-super mx-0.5">${origWord}</span>`;
+                }
+                const st = statuses[statusIdx++] || 'missing';
+                if (st === 'exact') {
+                    exactCount++;
+                    return `<span class="text-emerald-700 font-semibold">${origWord}</span>`;
+                }
+                if (st === 'near') {
+                    nearCount++;
+                    return `<span class="text-amber-700 bg-amber-50 px-1 rounded font-semibold">${origWord}</span>`;
+                }
+                missingCount++;
+                return `<span class="text-red-600 bg-red-50 px-1 rounded line-through decoration-red-400">${origWord}</span>`;
+            }).join(' ');
+
+            const totalWords = filteredExpectedWords.length || 1;
+            const weightedScore = exactCount + (nearCount * 0.75);
+            const accuracy = Math.min(100, Math.round((weightedScore / totalWords) * 100));
+
+            lastComparisonSummary = {
+                surahName: q.surahName,
+                ayahNum: q.ayahNum,
+                endAyahNum: q.endAyahNum,
+                stopCue: q.stopCue,
+                accuracy,
+                exactCount,
+                nearCount,
+                missingCount,
+                totalWords
+            };
+
+            document.getElementById('mic-diff-output').innerHTML = diffHtml;
+            const badge = document.getElementById('mic-accuracy-badge');
+            badge.textContent = `الدقة: ${accuracy}% (مطابق: ${exactCount} • قريب: ${nearCount} • مفقود: ${missingCount} / ${totalWords})`;
+            if (accuracy >= 85) badge.className = 'text-xs sm:text-sm font-extrabold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800';
+            else if (accuracy >= 60) badge.className = 'text-xs sm:text-sm font-extrabold px-3 py-1 rounded-full bg-amber-100 text-amber-800';
+            else badge.className = 'text-xs sm:text-sm font-extrabold px-3 py-1 rounded-full bg-red-100 text-red-700';
+
+            document.getElementById('mic-comparison-box').classList.remove('hidden');
+            revealAnswer();
+        }
+
+        function copyTextToClipboard(text, successMsg) {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast(successMsg || 'تم النسخ إلى الحافظة');
+            } catch (e) {
+                showToast('تعذر النسخ تلقائياً');
+            }
+        }
+
+        function copyCurrentQuestionSummary() {
+            const q = examQuestions[currentQuestionIndex];
+            if (!q) return;
+            const comp = lastComparisonSummary;
+            const lines = [
+                `📖 رفيق المسابقة القرآنية — ملخص موضع`,
+                `السورة: ${q.surahName} (من الآية ${q.ayahNum}${q.endAyahNum > q.ayahNum ? ` إلى ${q.endAyahNum}` : ''})`,
+                `علامة التوقف التقريبية: ... ${q.stopCue || ''}`
+            ];
+            if (comp) {
+                lines.push(`الدقة بالمايك: ${comp.accuracy}% (مطابق ${comp.exactCount}، قريب ${comp.nearCount}، مفقود ${comp.missingCount} من ${comp.totalWords})`);
+            }
+            copyTextToClipboard(lines.join('\n'), 'تم نسخ ملخص الموضع لمشاركته مع أصدقائك');
+        }
+
+        function copyExamResultSummary() {
+            if (!lastExamSummaryText) return;
+            copyTextToClipboard(lastExamSummaryText, 'تم نسخ نتيجة المسابقة لمشاركتها مع أصدقائك');
+        }
+
+        function revealAnswer() {
+            document.getElementById('reveal-answer-btn').classList.add('hidden');
+            document.getElementById('answer-box').classList.remove('hidden');
+        }
+
+        function gradeCompleteQuestion(points) {
+            stopMicListening();
+            const q = examQuestions[currentQuestionIndex];
+            examScore += points;
+            if (points === 0 || points === 1) {
+                saveMistake(q, points === 0 ? 'لم أتذكر' : 'يحتاج مراجعة');
+            }
+            nextQuestion();
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex >= examQuestions.length) {
+                finishExam();
+            } else {
+                renderCurrentQuestion();
+            }
+        }
+
+        function finishExam() {
+            clearInterval(examTimerInterval);
+            document.getElementById('exam-active').classList.add('hidden');
+            document.getElementById('exam-result').classList.remove('hidden');
+
+            const percent = examMaxScore > 0 ? Math.round((examScore / examMaxScore) * 100) : 0;
+            const timeStr = formatTime(examSecondsElapsed);
+
+            document.getElementById('result-score').textContent = `${examScore} / ${examMaxScore}`;
+            document.getElementById('result-percent').textContent = `${percent}%`;
+            document.getElementById('result-time').textContent = timeStr;
+
+            let msg = '';
+            if (percent >= 90) msg = 'ما شاء الله تبارك الرحمن! حفظ متقن ومبهر، جاهز للمنافسة بإذن الله.';
+            else if (percent >= 70) msg = 'أداء ممتاز جداً! راجع الآيات التي ترددت فيها وستصل للكمال قريباً.';
+            else if (percent >= 50) msg = 'بداية طيبة! واصل المراجعة اليومية وركز على دفتر الأخطاء.';
+            else msg = 'لا تيأس أبداً! كل مراجعة تثبّت الحفظ، استعن بالله وأعد المحاولة.';
+            document.getElementById('result-message').textContent = msg;
+
+            lastExamSummaryText = [
+                `🏆 نتيجة مسابقة القرآن (رفيق المسابقة القرآنية)`,
+                `النتيجة: ${examScore} / ${examMaxScore} (${percent}%)`,
+                `عدد المواضع: ${examQuestions.length} • الوقت: ${timeStr}`,
+                msg
+            ].join('\n');
+
+            saveExamHistory(examScore, examMaxScore, percent, examQuestions.length, timeStr);
+        }
+
+        function resetExamSetup() {
+            document.getElementById('exam-result').classList.add('hidden');
+            document.getElementById('exam-setup').classList.remove('hidden');
+        }
+
+        function startTimer() {
+            clearInterval(examTimerInterval);
+            examSecondsElapsed = 0;
+            document.getElementById('exam-timer').textContent = '00:00';
+            examTimerInterval = setInterval(() => {
+                examSecondsElapsed++;
+                document.getElementById('exam-timer').textContent = formatTime(examSecondsElapsed);
+            }, 1000);
+        }
+
+        function formatTime(secs) {
+            const m = Math.floor(secs / 60).toString().padStart(2, '0');
+            const s = (secs % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        // ==========================================
+        // TAB 3: LOCALSTORAGE MISTAKES & STATS
+        // ==========================================
+        function getMistakes() {
+            return JSON.parse(localStorage.getItem('quran_mistakes') || '[]');
+        }
+
+        function saveMistake(q, reason) {
+            const mistakes = getMistakes();
+            const exists = mistakes.some(m => m.surahNum === q.surahNum && m.ayahNum === q.ayahNum);
+            if (!exists) {
+                mistakes.unshift({
+                    id: Date.now(),
+                    surahName: q.surahName,
+                    surahNum: q.surahNum,
+                    ayahNum: q.ayahNum,
+                    promptText: q.promptText,
+                    reason: reason,
+                    date: new Date().toLocaleDateString('ar-DZ')
+                });
+                localStorage.setItem('quran_mistakes', JSON.stringify(mistakes));
+                updateMistakesBadge();
+                showToast('تمت إضافة الآية إلى دفتر الأخطاء للمراجعة');
+            }
+        }
+
+        function removeMistake(id) {
+            const mistakes = getMistakes().filter(m => m.id !== id);
+            localStorage.setItem('quran_mistakes', JSON.stringify(mistakes));
+            updateStatsUI();
+            updateMistakesBadge();
+            showToast('أحسنت! تمت إزالة الآية من دفتر الأخطاء');
+        }
+
+        function clearAllMistakes() {
+            if (getMistakes().length === 0) return;
+            localStorage.removeItem('quran_mistakes');
+            updateStatsUI();
+            updateMistakesBadge();
+            showToast('تم مسح دفتر الأخطاء');
+        }
+
+        function saveExamHistory(score, maxScore, percent, count, timeStr) {
+            const history = JSON.parse(localStorage.getItem('quran_history') || '[]');
+            history.unshift({
+                date: new Date().toLocaleDateString('ar-DZ'),
+                score, maxScore, percent, count, timeStr
+            });
+            localStorage.setItem('quran_history', JSON.stringify(history.slice(0, 20)));
+        }
+
+        function updateMistakesBadge() {
+            const count = getMistakes().length;
+            const badge = document.getElementById('mistakes-badge');
+            if (count > 0) {
+                badge.textContent = count;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        function updateStatsUI() {
+            const mistakes = getMistakes();
+            const history = JSON.parse(localStorage.getItem('quran_history') || '[]');
+
+            const totalQ = history.reduce((sum, h) => sum + h.count, 0);
+            const avg = history.length > 0
+                ? Math.round(history.reduce((sum, h) => sum + h.percent, 0) / history.length)
+                : 0;
+
+            document.getElementById('stat-total-questions').textContent = totalQ;
+            document.getElementById('stat-avg-score').textContent = `${avg}%`;
+            document.getElementById('stat-mistakes-count').textContent = mistakes.length;
+
+            const mContainer = document.getElementById('mistakes-list');
+            if (mistakes.length === 0) {
+                mContainer.innerHTML = `<div class="text-center py-10 text-gray-500 text-sm">دفتر الأخطاء فارغ حالياً. ما شاء الله، استمر في التفوق!</div>`;
+            } else {
+                mContainer.innerHTML = mistakes.map(m => `
+                    <div class="bg-parchment rounded-2xl p-4 sm:p-5 border border-gold-500/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                        <div class="flex-1">
+                            <div class="flex flex-wrap items-center gap-2 mb-2">
+                                <span class="text-xs font-bold bg-emerald-800 text-white px-2.5 py-0.5 rounded-full">${m.surahName} - آية ${m.ayahNum}</span>
+                                <span class="text-xs font-semibold bg-red-100 text-red-700 px-2.5 py-0.5 rounded-full">${m.reason}</span>
+                                <span class="text-[11px] text-gray-400">${m.date}</span>
+                            </div>
+                            <p class="quran-text text-xl text-emerald-950">${m.promptText}</p>
+                        </div>
+                        <button onclick="removeMistake(${m.id})" class="px-4 py-2 bg-emerald-800 hover:bg-emerald-900 text-white rounded-xl text-xs font-bold transition whitespace-nowrap">
+                            ✓ أتقنتها
+                        </button>
+                    </div>
+                `).join('');
+            }
+
+            const hContainer = document.getElementById('history-list');
+            if (history.length === 0) {
+                hContainer.innerHTML = `<div class="text-center py-8 text-gray-500 text-sm">لم تقم بأي مسابقة بعد. ابدأ أول امتحان من تبويب "محاكي المسابقة"!</div>`;
+            } else {
+                hContainer.innerHTML = `
+                    <table class="w-full text-sm text-right">
+                        <thead>
+                            <tr class="text-emerald-900 border-b border-emerald-800/10">
+                                <th class="py-3 px-2 font-bold">التاريخ</th>
+                                <th class="py-3 px-2 font-bold">الأسئلة</th>
+                                <th class="py-3 px-2 font-bold">النتيجة</th>
+                                <th class="py-3 px-2 font-bold">النسبة</th>
+                                <th class="py-3 px-2 font-bold">الوقت</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${history.map(h => `
+                                <tr class="border-b border-gray-100 hover:bg-parchment/60">
+                                    <td class="py-3 px-2 text-gray-600">${h.date}</td>
+                                    <td class="py-3 px-2 font-semibold">${h.count}</td>
+                                    <td class="py-3 px-2 font-bold text-emerald-800">${h.score} / ${h.maxScore}</td>
+                                    <td class="py-3 px-2"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${h.percent >= 70 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${h.percent}%</span></td>
+                                    <td class="py-3 px-2 font-mono text-gray-600">${h.timeStr}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>
